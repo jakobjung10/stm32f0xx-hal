@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- I2C timing used the speed in kHz where Hz was expected and clamped SCLL with `max` instead of `min`, so 100 kHz ran at about 63 kHz
 - Wrong mode when using PWM channel 2 of a two-channel timer
 - `adc_values` example conversion error
 - `invalid_reference_casting` Compilation error in spi.rs for Rust version 1.73+ (

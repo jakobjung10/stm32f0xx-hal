@@ -5,7 +5,7 @@ use embedded_hal::blocking::i2c::{Read, Write, WriteRead};
 use crate::{
     gpio::*,
     rcc::Rcc,
-    time::{KiloHertz, U32Ext},
+    time::{Hertz, KiloHertz, U32Ext},
 };
 
 /// I2C abstraction
@@ -218,17 +218,18 @@ where
 
         // We're using HSI here which runs at a fixed 8MHz
         const FREQ: u32 = 8_000_000;
+        let speed_hz = Hertz::from(speed).0;
 
         // Normal I2C speeds use a different scaling than fast mode below
         if speed <= 100_u32.khz() {
             presc = 1;
-            scll = cmp::max((((FREQ >> presc) >> 1) / speed.0) - 1, 255) as u8;
+            scll = cmp::min((((FREQ >> presc) >> 1) / speed_hz) - 1, 255) as u8;
             sclh = scll - 4;
             sdadel = 2;
             scldel = 4;
         } else {
             presc = 0;
-            scll = cmp::max((((FREQ >> presc) >> 1) / speed.0) - 1, 255) as u8;
+            scll = cmp::min((((FREQ >> presc) >> 1) / speed_hz) - 1, 255) as u8;
             sclh = scll - 6;
             sdadel = 1;
             scldel = 3;
